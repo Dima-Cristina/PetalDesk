@@ -198,10 +198,10 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/4
 
 | ID | Requirement | Where | How to check |
 | -- | ----------- | ----- | ------------ |
-| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [backend/package.json](backend/package.json), [backend/src/server.js](backend/src/server.js) | Run it, open `/health` |
-| S9-R2 | All five routes answer with the right codes | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js#L28-L69) | `curl` commands from README |
-| S9-R3 | Invalid data returns 400 with a clear message | [backend/src/validation.js](backend/src/validation.js#L6-L41) | `POST` with empty `nume` |
-| S9-R4 | React app works with json-server removed | [frontend/package.json](frontend/package.json), [frontend/src/api.js](frontend/src/api.js#L10-L14) | Stop everything except backend |
-| S9-R5 | No CORS errors in the browser console | [backend/src/app.js](backend/src/app.js#L7-L9) | Open browser console |
-| S9-R6 | README Stage 9 section + AI log | [README.md](README.md), [ai-log/etapa-09.md](ai-log/etapa-09.md) | Read |
-| S9-R7 | Commit "Stage 9" pushed | Commit history | Verify pushed `Stage 9` commit |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [backend/package.json](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/package.json#L7-L10), [backend/src/server.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/src/server.js#L1-L7) | Run it, open `/health` |
+| S9-R2 | All five routes answer with the right codes | [backend/src/routes/comenzi.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/src/routes/comenzi.js#L15-L69) | `curl` commands from README |
+| S9-R3 | Invalid data returns 400 with a clear message | [backend/src/validation.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/src/validation.js#L1-L41) | `POST` with empty `nume` |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/frontend/package.json#L6-L27), [frontend/src/api.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/frontend/src/api.js#L1-L14) | Stop everything except backend |
+| S9-R5 | No CORS errors in the browser console | [backend/src/app.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/src/app.js#L7-L9) | Open browser console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Dima-Cristina/PetalDesk/blob/main/README.md), [ai-log/etapa-09.md](https://github.com/Dima-Cristina/PetalDesk/blob/main/ai-log/etapa-09.md) | Read |
+| S9-R7 | Commit "Stage 9" pushed | https://github.com/Dima-Cristina/PetalDesk/commit/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce | Verify pushed `Stage 9` commit |
