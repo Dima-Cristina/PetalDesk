@@ -1,3 +1,4 @@
+// Routează pagina aplicației în funcție de adresa din browser.
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import ComenziPage from "./pages/ComenziPage.jsx";
@@ -7,6 +8,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
+    // Layout-ul comun este păstrat pentru toate paginile aplicației.
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<ComenziPage />} />

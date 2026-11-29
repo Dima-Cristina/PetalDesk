@@ -1,3 +1,4 @@
+/* Aspectul principal al cardului și zona de conținut. */
 .card {
   display: flex;
   justify-content: space-between;

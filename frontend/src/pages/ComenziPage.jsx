@@ -10,16 +10,19 @@ import ComandaList from "../components/ComandaList.jsx";
 import styles from "./ComenziPage.module.css";
 
 export default function ComenziPage() {
+  // Separă datele, încărcarea și erorile interfeței.
   const [comenzi, setComenzi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Protejează starea împotriva răspunsurilor după ieșirea din pagină.
     let ignore = false;
 
     async function load() {
       try {
         const data = await fetchComenzi();
+        // Actualizează lista numai dacă cererea este încă relevantă.
         if (!ignore) setComenzi(data);
       } catch (err) {
         if (!ignore) setError(err.message);
@@ -35,12 +38,14 @@ export default function ComenziPage() {
   }, []);
 
   async function handleAdd(comanda) {
+    // Salvează comanda în API, apoi o adaugă la lista din memorie.
     const creata = await createComanda(comanda);
     setComenzi((prev) => [...prev, creata]);
     setError(null);
   }
 
   async function handleToggleLivrata(id) {
+    // Găsește comanda curentă înainte de a inversa statusul de livrare.
     const comanda = comenzi.find((c) => c.id === id);
     if (!comanda) return;
 
@@ -48,6 +53,7 @@ export default function ComenziPage() {
       const actualizata = await updateComanda(id, {
         livrata: !comanda.livrata,
       });
+      // Înlocuiește numai obiectul modificat pentru o actualizare imutabilă.
       setComenzi((prev) =>
         prev.map((c) => (c.id === id ? actualizata : c))
       );
@@ -59,6 +65,7 @@ export default function ComenziPage() {
 
   async function handleDelete(id) {
     try {
+      // Șterge prima dată în API, apoi elimină obiectul din UI.
       await deleteComanda(id);
       setComenzi((prev) => prev.filter((c) => c.id !== id));
       setError(null);

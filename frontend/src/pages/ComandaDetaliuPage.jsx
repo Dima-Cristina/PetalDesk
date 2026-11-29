@@ -5,10 +5,12 @@ import { ETICHETE_TIP } from "../constants.js";
 import styles from "./ComandaDetaliuPage.module.css";
 
 export default function ComandaDetaliuPage() {
+  // Extrage id-ul comenzii din segmentul rutei.
   const { id } = useParams();
   const [rezultat, setRezultat] = useState(null);
 
   useEffect(() => {
+    // Ignoră răspunsurile vechi dacă utilizatorul schimbă rapid comanda.
     let ignore = false;
 
     fetchComanda(id)
@@ -25,6 +27,7 @@ export default function ComandaDetaliuPage() {
   }, [id]);
 
   if (!rezultat || rezultat.id !== id) {
+    // Afișează starea de încărcare până ajunge rezultatul curent.
     return (
       <p className="info" data-testid="loading">
         Se încarcă detaliile comenzii...
@@ -33,6 +36,7 @@ export default function ComandaDetaliuPage() {
   }
 
   if (rezultat.error) {
+    // Prezintă eroarea și oferă o cale de revenire.
     return (
       <section className="panel">
         <p className="error" data-testid="detail-error">

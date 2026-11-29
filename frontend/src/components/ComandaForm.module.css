@@ -1,3 +1,4 @@
+/* Formulare verticale pentru câmpuri și mesajele de stare. */
 .form {
   display: flex;
   flex-direction: column;

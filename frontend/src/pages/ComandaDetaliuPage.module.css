@@ -1,7 +1,9 @@
+/* Limitează lățimea detaliilor și stilizează linkul de revenire. */
 .detail { max-width: 600px; }
 .back { display: inline-block; margin-bottom: 12px; font-size: 0.9rem; }
 .done { text-decoration: line-through; color: var(--muted); }
 
+/* Aranjează perechile etichetă-valoare într-o grilă adaptabilă. */
 .fields {
   display: grid;
   grid-template-columns: max-content 1fr;

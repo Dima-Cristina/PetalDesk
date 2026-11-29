@@ -1,7 +1,9 @@
+/* Include dimensiunile în interiorul fiecărui element. */
 * {
   box-sizing: border-box;
 }
 
+/* Variabilele globale definesc culorile temelor luminoasă și întunecată. */
 :root {
   --bg: #f7f4f5;
   --card: #ffffff;
@@ -21,6 +23,7 @@
   --badge-planta: #047857;
 }
 
+/* Aplică tema întunecată în mod automat dacă preferă sistemul utilizatorului. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #17121a;
@@ -60,15 +63,18 @@ body {
 }
 
 a {
+  /* Linkurile folosesc culoarea accentului aplicației. */
   color: var(--accent);
 }
 
+/* Evidențiază vizibil elementul focalizat cu tastatura. */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 .panel {
+  /* Panourile sunt structuri comune pentru conținutul paginilor. */
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -81,6 +87,7 @@ a {
 }
 
 .info {
+  /* Mesajele informative folosesc culoarea secundară. */
   color: var(--muted);
 }
 
@@ -91,6 +98,7 @@ a {
 }
 
 .error {
+  /* Mesajele de eroare au fundal și chenar diferit pentru vizibilitate. */
   color: var(--danger);
   background: var(--error-bg);
   border: 1px solid var(--error-border);
@@ -99,6 +107,7 @@ a {
 }
 
 .btn-danger {
+  /* Stil comun pentru acțiunile destructive. */
   border: 1px solid var(--danger);
   background: transparent;
   color: var(--danger);
@@ -114,6 +123,7 @@ a {
 }
 
 .badge {
+  /* Etichetele scurte identifică vizual tipul floral. */
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;

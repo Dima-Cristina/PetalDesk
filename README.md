@@ -20,14 +20,8 @@ Sample data used across all stages:
 
 ## How to run
 ```bash
-cd frontend
-npm install
-npm run api
-```
-In a second terminal:
-```bash
-cd frontend
-npm run dev
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
 ```
 Then open the address printed in the terminal (http://localhost:5173).
 
@@ -76,6 +70,26 @@ colors, panels, badges, errors and theme styles.
 The detail page loads the selected floral order from JSON Server. It shows
 loading and error states, the flower type, delivery status and order ID.
 
+## Stage 9: own backend
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes for `/comenzi`, server-side validation, consistent `{ error }` JSON
+responses and CORS configured for `http://localhost:5173`. Order data is
+still kept in memory and resets on restart.
+
+```bash
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/comenzi
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/comenzi \
+  -H "Content-Type: application/json" \
+  -d '{"nume":"Buchet de lalele","tip":"buchet"}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/comenzi \
+  -H "Content-Type: application/json" \
+  -d '{"nume":""}'
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/comenzi/999
+curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/comenzi/4 \
+  -H "Content-Type: application/json" \
+  -d '{"livrata":true}'
+curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/4
+```
 
 ## Status
 - [x] Stage 1: static mockup
@@ -86,6 +100,8 @@ loading and error states, the flower type, delivery status and order ID.
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing, order details and CSS Modules
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Verification table
 
@@ -177,3 +193,15 @@ loading and error states, the flower type, delivery status and order ID.
 | S8-R5 | Stage 8 README and AI log are included | [README.md](https://github.com/Dima-Cristina/PetalDesk/blob/a0bf58fedefcda0aadc53e7d1fd468b5bd5721ed/README.md), [etapa-08.md](https://github.com/Dima-Cristina/PetalDesk/blob/a0bf58fedefcda0aadc53e7d1fd468b5bd5721ed/ai-log/etapa-08.md) | Read |
 | S8-R6 | Production build and lint pass | [package.json](https://github.com/Dima-Cristina/PetalDesk/blob/a0bf58fedefcda0aadc53e7d1fd468b5bd5721ed/frontend/package.json#L6-L11) | Run `npm run build` and `npm run lint` in `frontend/` |
 | S8-R7 | Stage 8 commit and push | https://github.com/Dima-Cristina/PetalDesk/commit/a0bf58fedefcda0aadc53e7d1fd468b5bd5721ed | Read |
+
+## Stage 9 verification
+
+| ID | Requirement | Where | How to check |
+| -- | ----------- | ----- | ------------ |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [backend/package.json](backend/package.json), [backend/src/server.js](backend/src/server.js) | Run it, open `/health` |
+| S9-R2 | All five routes answer with the right codes | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js#L28-L69) | `curl` commands from README |
+| S9-R3 | Invalid data returns 400 with a clear message | [backend/src/validation.js](backend/src/validation.js#L6-L41) | `POST` with empty `nume` |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](frontend/package.json), [frontend/src/api.js](frontend/src/api.js#L10-L14) | Stop everything except backend |
+| S9-R5 | No CORS errors in the browser console | [backend/src/app.js](backend/src/app.js#L7-L9) | Open browser console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](README.md), [ai-log/etapa-09.md](ai-log/etapa-09.md) | Read |
+| S9-R7 | Commit "Stage 9" pushed | Commit history | Verify pushed `Stage 9` commit |

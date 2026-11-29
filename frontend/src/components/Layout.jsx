@@ -3,17 +3,21 @@ import { NavLink, Outlet } from "react-router-dom";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
+  // Folosește tema sistemului dacă utilizatorul nu a ales una.
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function navClass({ isActive }) {
+  // Marchează vizual linkul paginii active.
   return isActive ? `${styles.link} ${styles.active}` : styles.link;
 }
 
 export default function Layout() {
+  // Tema este starea locală care controlează butonul de comutare.
   const [tema, setTema] = useState(temaInitiala);
 
   function handleTema() {
+    // Calculează tema opusă și o aplică pe elementul rădăcină HTML.
     const noua = tema === "dark" ? "light" : "dark";
     setTema(noua);
     document.documentElement.dataset.theme = noua;
@@ -21,6 +25,7 @@ export default function Layout() {
 
   return (
     <>
+      {/* Antetul conține brandul, navigarea și comutatorul temei. */}
       <header className={styles.header}>
         <div className={styles.inner}>
           <div className={styles.brand}>
@@ -47,6 +52,7 @@ export default function Layout() {
         </div>
       </header>
       <main className={styles.main}>
+        {/* Outlet afișează pagina corespondentă rutei active. */}
         <Outlet />
       </main>
       <footer className={styles.footer}>
