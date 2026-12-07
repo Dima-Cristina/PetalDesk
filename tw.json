@@ -3,6 +3,8 @@
   "title": "nume",
   "done": "livrata",
   "sample": {
-    "tip": "buchet"
-  }
+    "tip": "buchet",
+    "ocazie_id": 1
+  },
+  "categories": "ocazii"
 }

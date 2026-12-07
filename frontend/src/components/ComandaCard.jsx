@@ -34,6 +34,9 @@ export default function ComandaCard({ comanda, onToggle, onDelete }) {
           <span className={`badge badge-${comanda.tip}`}>
             {ETICHETE_TIP[comanda.tip]}
           </span>
+          {comanda.ocazie_nume && (
+            <span className={styles.ocazie}>{comanda.ocazie_nume}</span>
+          )}
         </div>
       </div>
       {/* Butonul solicită ștergerea comenzii curente. */}

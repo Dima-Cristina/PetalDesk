@@ -91,6 +91,29 @@ curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/comenzi/4 \
 curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/4
 ```
 
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker through `docker-compose.yml`. PetalDesk data is
+stored in `users`, `ocazii` and `comenzi`, with foreign keys, parameterized
+queries and a LEFT JOIN that adds the occasion name to every order. Editing,
+status updates and deletion are available from the detail page.
+
+```bash
+cp .env.example .env
+cd backend && cp .env.example .env
+docker compose up -d
+cd backend && npm start
+cd ../frontend && npm run dev
+```
+
+Stop and reset the database with:
+
+```bash
+docker compose down
+docker compose down -v
+docker compose up -d
+```
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -101,7 +124,8 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/4
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing, order details and CSS Modules
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Verification table
 
@@ -205,3 +229,16 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/4
 | S9-R5 | No CORS errors in the browser console | [backend/src/app.js](https://github.com/Dima-Cristina/PetalDesk/blob/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce/backend/src/app.js#L7-L9) | Open browser console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Dima-Cristina/PetalDesk/blob/main/README.md), [ai-log/etapa-09.md](https://github.com/Dima-Cristina/PetalDesk/blob/main/ai-log/etapa-09.md) | Read |
 | S9-R7 | Commit "Stage 9" pushed | https://github.com/Dima-Cristina/PetalDesk/commit/edcde0084e6bfbfc9b6eb9b36159ba5c1d6874ce | Verify pushed `Stage 9` commit |
+
+## Stage 10 verification
+
+| ID | Requirement | Where | How to check |
+| -- | ----------- | ----- | ------------ |
+| S10-R1 | Three tables with primary and foreign keys | [database/schema.sql](database/schema.sql) | Inspect tables and foreign keys in MariaDB |
+| S10-R2 | Data survives server and container restart | [docker-compose.yml](docker-compose.yml) | Restart the backend and database, then refresh |
+| S10-R3 | List shows occasion names via LEFT JOIN | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Open the list and inspect occasion labels |
+| S10-R4 | Add, edit, toggle and delete work from the UI | [frontend/src/pages/ComandaDetaliuPage.jsx](frontend/src/pages/ComandaDetaliuPage.jsx) | Try every operation |
+| S10-R5 | SQL values use parameter placeholders | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Search for placeholders and no client values in SQL text |
+| S10-R6 | `.env` is ignored and the app uses a dedicated MariaDB user | [.gitignore](.gitignore), [backend/.env.example](backend/.env.example) | Read file list and environment settings |
+| S10-R7 | Compose starts and reset restores test data | [docker-compose.yml](docker-compose.yml), [database/schema.sql](database/schema.sql) | Run `down -v`, `up -d` |
+| S10-R8 | README Stage 10 section and AI log exist | [README.md](README.md), [ai-log/etapa-10.md](ai-log/etapa-10.md) | Read |

@@ -37,6 +37,15 @@ export function valideazaComanda(body, { partial = false } = {}) {
     date.livrata = false;
   }
 
+  if (!partial || payload.ocazie_id !== undefined) {
+    const c = payload.ocazie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("ocazie_id trebuie să fie un id valid sau null");
+    } else {
+      date.ocazie_id = c;
+    }
+  }
+
   return { erori, date };
 }
 

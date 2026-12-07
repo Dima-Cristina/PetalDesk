@@ -3,6 +3,7 @@ import {
   createComanda,
   deleteComanda,
   fetchComenzi,
+  fetchOcazii,
   updateComanda,
 } from "../api.js";
 import ComandaForm from "../components/ComandaForm.jsx";
@@ -12,6 +13,7 @@ import styles from "./ComenziPage.module.css";
 export default function ComenziPage() {
   // Separă datele, încărcarea și erorile interfeței.
   const [comenzi, setComenzi] = useState([]);
+  const [ocazii, setOcazii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -21,9 +23,15 @@ export default function ComenziPage() {
 
     async function load() {
       try {
-        const data = await fetchComenzi();
+        const [data, dateOcazii] = await Promise.all([
+          fetchComenzi(),
+          fetchOcazii(),
+        ]);
         // Actualizează lista numai dacă cererea este încă relevantă.
-        if (!ignore) setComenzi(data);
+        if (!ignore) {
+          setComenzi(data);
+          setOcazii(dateOcazii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -40,7 +48,7 @@ export default function ComenziPage() {
   async function handleAdd(comanda) {
     // Salvează comanda în API, apoi o adaugă la lista din memorie.
     const creata = await createComanda(comanda);
-    setComenzi((prev) => [...prev, creata]);
+    setComenzi((prev) => [creata, ...prev]);
     setError(null);
   }
 
@@ -80,7 +88,7 @@ export default function ComenziPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă o comandă florală</h2>
-        <ComandaForm onAdd={handleAdd} />
+        <ComandaForm ocazii={ocazii} onSubmit={handleAdd} />
       </section>
       <section className="panel">
         <h2>Comenzile mele</h2>

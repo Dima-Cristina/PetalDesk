@@ -1,46 +1,56 @@
 import { useState } from "react";
 import { TIPURI } from "../constants.js";
 import styles from "./ComandaForm.module.css";
-// Limitează lungimea numelui atât în UI, cât și prin validare.
-const NUME_MAX = 100;
 
-export default function ComandaForm({ onAdd }) {
-  // Păstrează valorile câmpurilor și stările formularului.
-  const [nume, setNume] = useState("");
-  const [tip, setTip] = useState("buchet");
+const NUME_MAX = 100;
+const GOL = { nume: "", tip: "buchet", ocazie_id: null, livrata: false };
+
+export default function ComandaForm({
+  ocazii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă comanda",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [nume, setNume] = useState(initial.nume);
+  const [tip, setTip] = useState(initial.tip);
+  const [ocazieId, setOcazieId] = useState(initial.ocazie_id);
+  const [livrata, setLivrata] = useState(initial.livrata);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
   function valideaza() {
-    // Curăță spațiile și verifică validitatea numelui.
-    const numeCurat = nume.trim();
-    if (numeCurat === "") return "Numele comenzii este obligatoriu.";
-    if (numeCurat.length > NUME_MAX) {
+    const text = nume.trim();
+    if (text === "") return "Numele comenzii este obligatoriu.";
+    if (text.length > NUME_MAX) {
       return `Numele comenzii poate avea maximum ${NUME_MAX} de caractere.`;
     }
     return "";
   }
 
   async function handleSubmit(e) {
-    // Oprește reîncărcarea paginii și dublul submit.
     e.preventDefault();
-    if (trimite) return;
-
     const mesaj = valideaza();
     if (mesaj) {
-      // Nu trimite cereri către API când validarea identifică o eroare.
       setEroare(mesaj);
       return;
     }
-
     setEroare("");
     setTrimite(true);
     try {
-      // Construiește obiectul comenzii și delegă salvarea paginii părinți.
-      await onAdd({ nume: nume.trim(), tip, livrata: false });
-      // Golește câmpurile doar după salvarea cu succes.
-      setNume("");
-      setTip("buchet");
+      await onSubmit({
+        nume: nume.trim(),
+        tip,
+        ocazie_id: ocazieId,
+        livrata,
+      });
+      if (resetDupaSalvare) {
+        setNume(GOL.nume);
+        setTip(GOL.tip);
+        setOcazieId(GOL.ocazie_id);
+        setLivrata(GOL.livrata);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -48,13 +58,7 @@ export default function ComandaForm({ onAdd }) {
     }
   }
 
-  const numeInvalid =
-    // Marchează câmpul invalid vizual pentru utilizator.
-    Boolean(eroare) &&
-    (nume.trim() === "" || nume.trim().length > NUME_MAX);
-
   return (
-    // Formularul controlat are un singur flux de intrare și salvare.
     <form
       className={styles.form}
       onSubmit={handleSubmit}
@@ -63,21 +67,18 @@ export default function ComandaForm({ onAdd }) {
     >
       <label>
         Numele comenzii
-        {/* Valoarea este păstrată în starea React. */}
         <input
           type="text"
           value={nume}
           onChange={(e) => setNume(e.target.value)}
           placeholder="Ex.: Buchet de lalele"
-          required
           maxLength={NUME_MAX}
-          aria-invalid={numeInvalid}
+          aria-invalid={Boolean(eroare)}
           data-testid="form-title"
         />
       </label>
       <label>
         Tipul florilor
-        {/* Selectul generează opțiuni din configurația comună. */}
         <select
           value={tip}
           onChange={(e) => setTip(e.target.value)}
@@ -90,15 +91,41 @@ export default function ComandaForm({ onAdd }) {
           ))}
         </select>
       </label>
+      <label>
+        Ocazia
+        <select
+          value={ocazieId ?? ""}
+          onChange={(e) =>
+            setOcazieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-ocazie_id"
+        >
+          <option value="">Fără ocazie</option>
+          {ocazii.map((ocazie) => (
+            <option key={ocazie.id} value={ocazie.id}>
+              {ocazie.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={livrata}
+            onChange={(e) => setLivrata(e.target.checked)}
+            data-testid="form-livrata"
+          />
+          Livrată
+        </label>
+      )}
       {eroare && (
-        // Mesajul afișează atît erorile de validare, cât și cele API.
         <p className="error" data-testid="form-error">
           {eroare}
         </p>
       )}
-      {/* Dezactivează butonul în timpul salvării pentru a preveni duplicatele. */}
-      <button type="submit" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă comanda"}
+      <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

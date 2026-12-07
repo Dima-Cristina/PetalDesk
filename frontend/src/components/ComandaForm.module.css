@@ -39,3 +39,15 @@
 
 .form button:hover { background: var(--accent-dark); }
 .form button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

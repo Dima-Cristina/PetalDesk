@@ -1,70 +1,96 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaComanda } from "../validation.js";
 
 const router = Router();
+const DEMO_USER_ID = 1;
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let comenzi = [
-  { id: 1, nume: "Buchet de trandafiri roșii", livrata: false, tip: "buchet" },
-  { id: 2, nume: "Aranjament floral nuntă", livrata: true, tip: "aranjament" },
-  { id: 3, nume: "Orhidee în ghiveci", livrata: false, tip: "planta" },
-];
-let nextId = 4;
+const SELECT_COMANDA = `
+  SELECT c.id, c.nume, c.livrata, c.tip, c.ocazie_id,
+         o.nume AS ocazie_nume, c.created_at
+  FROM comenzi c
+  LEFT JOIN ocazii o ON o.id = c.ocazie_id
+`;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+function mapComanda(row) {
+  return { ...row, livrata: Boolean(row.livrata) };
+}
+
+async function getComanda(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_COMANDA} WHERE c.id = ? AND c.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapComanda(rows[0]) : null;
+}
+
+async function loadComanda(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = comenzi.findIndex((c) => c.id === id);
-  if (index === -1) {
+  const comanda = await getComanda(id, DEMO_USER_ID);
+  if (!comanda) {
     res.status(404).json({ error: "Comanda nu există" });
+    return null;
   }
-  return index;
+  return comanda;
 }
 
-// GET /comenzi
-router.get("/", (req, res) => {
-  res.json(comenzi);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_COMANDA} WHERE c.user_id = ? ORDER BY c.livrata ASC, c.created_at DESC, c.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapComanda));
 });
 
-// GET /comenzi/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(comenzi[index]);
+router.get("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (comanda) res.json(comanda);
 });
 
-// POST /comenzi
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaComanda(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const comanda = { id: nextId++, ...date };
-  comenzi.push(comanda);
-  res.status(201).json(comanda);
+  const [result] = await pool.query(
+    `INSERT INTO comenzi (user_id, ocazie_id, nume, livrata, tip)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.ocazie_id, date.nume, date.livrata, date.tip]
+  );
+  res.status(201).json(await getComanda(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /comenzi/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (!comanda) return;
+
   const { erori, date } = valideazaComanda(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  comenzi[index] = { ...comenzi[index], ...date };
-  res.json(comenzi[index]);
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE comenzi SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), comanda.id, DEMO_USER_ID]
+  );
+  res.json(await getComanda(comanda.id, DEMO_USER_ID));
 });
 
-// DELETE /comenzi/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  comenzi.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (!comanda) return;
+  await pool.query("DELETE FROM comenzi WHERE id = ? AND user_id = ?", [
+    comanda.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

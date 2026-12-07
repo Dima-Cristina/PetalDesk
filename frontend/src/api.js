@@ -44,3 +44,7 @@ export function updateComanda(id, changes) {
 export function deleteComanda(id) {
   return request(`/comenzi/${id}`, { method: "DELETE" });
 }
+
+export function fetchOcazii() {
+  return request("/ocazii");
+}

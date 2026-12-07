@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import comenziRouter from "./routes/comenzi.js";
+import ocaziiRouter from "./routes/ocazii.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/comenzi", comenziRouter);
+app.use("/ocazii", ocaziiRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
@@ -24,6 +26,9 @@ app.use((req, res) => {
 
 // Tratare centralizată a erorilor (Express 5 trimite aici și erorile async)
 app.use((err, req, res, next) => {
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Ocazia nu există" });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });
