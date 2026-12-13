@@ -234,11 +234,11 @@ docker compose up -d
 
 | ID | Requirement | Where | How to check |
 | -- | ----------- | ----- | ------------ |
-| S10-R1 | Three tables with primary and foreign keys | [database/schema.sql](database/schema.sql) | Inspect tables and foreign keys in MariaDB |
-| S10-R2 | Data survives server and container restart | [docker-compose.yml](docker-compose.yml) | Restart the backend and database, then refresh |
-| S10-R3 | List shows occasion names via LEFT JOIN | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Open the list and inspect occasion labels |
-| S10-R4 | Add, edit, toggle and delete work from the UI | [frontend/src/pages/ComandaDetaliuPage.jsx](frontend/src/pages/ComandaDetaliuPage.jsx) | Try every operation |
-| S10-R5 | SQL values use parameter placeholders | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Search for placeholders and no client values in SQL text |
-| S10-R6 | `.env` is ignored and the app uses a dedicated MariaDB user | [.gitignore](.gitignore), [backend/.env.example](backend/.env.example) | Read file list and environment settings |
-| S10-R7 | Compose starts and reset restores test data | [docker-compose.yml](docker-compose.yml), [database/schema.sql](database/schema.sql) | Run `down -v`, `up -d` |
-| S10-R8 | README Stage 10 section and AI log exist | [README.md](README.md), [ai-log/etapa-10.md](ai-log/etapa-10.md) | Read |
+| S10-R1 | Three tables with primary and foreign keys | [database/schema.sql](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/database/schema.sql#L11-L38) | Inspect tables and foreign keys in MariaDB |
+| S10-R2 | Data survives server and container restart | [docker-compose.yml](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/docker-compose.yml#L17-L28) | Restart the backend and database, then refresh |
+| S10-R3 | List shows occasion names via LEFT JOIN | [backend/src/routes/comenzi.js](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/backend/src/routes/comenzi.js#L8-L13) | Open the list and inspect occasion labels |
+| S10-R4 | Add, edit, toggle and delete work from the UI | [frontend/src/pages/ComandaDetaliuPage.jsx](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/frontend/src/pages/ComenziPage.jsx#L48-L114) | Try every operation |
+| S10-R5 | SQL values use parameter placeholders | [backend/src/routes/comenzi.js](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/backend/src/routes/comenzi.js#L19-L94) | Search for placeholders and no client values in SQL text |
+| S10-R6 | `.env` is ignored and the app uses a dedicated MariaDB user | [.gitignore](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/.gitignore#L2), [backend/.env.example](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/backend/.env.example#L3-L7) | Read file list and environment settings |
+| S10-R7 | Compose starts and reset restores test data | [docker-compose.yml](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/docker-compose.yml#L19-L25), [database/schema.sql](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/database/schema.sql#L40-L48) | Run `down -v`, `up -d` |
+| S10-R8 | README Stage 10 section and AI log exist | [README.md](https://github.com/Dima-Cristina/PetalDesk/blob/main/README.md?plain=1#L94-L115), [ai-log/etapa-10.md](https://github.com/Dima-Cristina/PetalDesk/blob/aea7170c6c317c6ee8976a87e292cc9812712f18/ai-log/etapa-10.md?plain=1#L1-L25) | Read |
