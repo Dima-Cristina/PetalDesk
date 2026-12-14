@@ -114,6 +114,20 @@ docker compose down -v
 docker compose up -d
 ```
 
+## Verification table (Stage 11)
+
+| ID | Requirement | Where | How to check |
+| -- | ----------- | ----- | ------------ |
+| S11-R1 | register creates a bcrypt password hash | [backend/src/routes/auth.js](backend/src/routes/auth.js), [database/schema.sql](database/schema.sql) | POST `/auth/register`, then inspect `parola_hash` |
+| S11-R2 | wrong password and unknown email return the same 401 | [backend/src/routes/auth.js](backend/src/routes/auth.js) | Submit both login cases |
+| S11-R3 | missing or invalid token returns 401 | [backend/src/middleware/auth.js](backend/src/middleware/auth.js), [backend/src/app.js](backend/src/app.js) | Call `/comenzi` without a token and with an invalid token |
+| S11-R4 | two users see separate order lists | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Login as Ana, then as Bogdan |
+| S11-R5 | another user's item returns 404 on read, update and delete | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Use Ana's token on Bogdan's order id |
+| S11-R6 | owner id comes only from `req.user.id` | [backend/src/routes/comenzi.js](backend/src/routes/comenzi.js) | Search for `DEMO_USER_ID` and `req.body.user_id` |
+| S11-R7 | refresh keeps the session and logout closes it | [frontend/src/auth/AuthContext.jsx](frontend/src/auth/AuthContext.jsx), [frontend/src/components/Layout.jsx](frontend/src/components/Layout.jsx) | Refresh, then click the `logout` button |
+| S11-R8 | Stage 11 README section and AI log exist | [README.md](README.md), [ai-log/etapa-11.md](ai-log/etapa-11.md) | Read |
+| S11-R9 | Stage 11 commit is pushed | GitHub commit history | Commit history |
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -125,7 +139,22 @@ docker compose up -d
 - [x] Stage 8: routing, order details and CSS Modules
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
+
+## Stage 11: authentication
+
+PetalDesk supports account registration and login with hashed passwords and
+JWT authentication. The server stores passwords with bcrypt and never returns
+the password hash to the client. Every floral order belongs to a user; all
+order queries take the user id only from `req.user.id`, never from request
+body or query parameters. Demo accounts:
+
+- `ana@petaldesk.local / parola123`
+- `bogdan@petaldesk.local / parola123`
+
+Protected pages use `ProtectedRoute` and the React auth context keeps the
+current session through refresh via `/auth/me`. Logout removes the saved JWT.
 
 ## Verification table
 

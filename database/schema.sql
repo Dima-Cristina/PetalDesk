@@ -39,10 +39,15 @@ CREATE TABLE comenzi (
 
 INSERT INTO ocazii (nume) VALUES ('Nuntă'), ('Zi de naștere'), ('Condoleanțe');
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@petaldesk.local', 'not-set-until-s11');
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@petaldesk.local',
+   '$2b$10$ZtR/mbaEIuUNDaUrK7/udOem.Kt4LFEnlTxCjEvscNdkKVggIyluy'),
+  (2, 'Bogdan Demo', 'bogdan@petaldesk.local',
+   '$2b$10$ZtR/mbaEIuUNDaUrK7/udOem.Kt4LFEnlTxCjEvscNdkKVggIyluy');
 
 INSERT INTO comenzi (user_id, ocazie_id, nume, livrata, tip) VALUES
   (1, 1, 'Buchet de trandafiri roșii', FALSE, 'buchet'),
   (1, 1, 'Aranjament floral nuntă', TRUE, 'aranjament'),
-  (1, 2, 'Orhidee în ghiveci', FALSE, 'planta');
+  (1, 2, 'Orhidee în ghiveci', FALSE, 'planta'),
+  (2, 2, 'Buchet pentru ziua de naștere', FALSE, 'buchet'),
+  (2, 3, 'Coroană de condoleanțe', FALSE, 'aranjament');

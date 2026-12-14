@@ -117,6 +117,21 @@ a {
   cursor: pointer;
 }
 
+.btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .btn-danger:hover {
   background: var(--danger);
   color: var(--on-danger);

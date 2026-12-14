@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
@@ -15,12 +16,19 @@ function navClass({ isActive }) {
 export default function Layout() {
   // Tema este starea locală care controlează butonul de comutare.
   const [tema, setTema] = useState(temaInitiala);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   function handleTema() {
     // Calculează tema opusă și o aplică pe elementul rădăcină HTML.
     const noua = tema === "dark" ? "light" : "dark";
     setTema(noua);
     document.documentElement.dataset.theme = noua;
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
   }
 
   return (
@@ -35,12 +43,27 @@ export default function Layout() {
             </p>
           </div>
           <nav className={styles.nav} aria-label="Navigare principală" data-testid="nav">
-            <NavLink to="/" end className={navClass}>
-              Comenzi
-            </NavLink>
+            {user && (
+              <NavLink to="/" end className={navClass}>
+                Comenzi
+              </NavLink>
+            )}
             <NavLink to="/despre" className={navClass}>
               Despre
             </NavLink>
+            {user ? (
+              <>
+                <span className={styles.user}>{user.nume}</span>
+                <button className={styles.logout} onClick={handleLogout} data-testid="logout">
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>Autentificare</NavLink>
+                <NavLink to="/register" className={navClass}>Cont nou</NavLink>
+              </>
+            )}
           </nav>
           <button
             className={styles.themeToggle}

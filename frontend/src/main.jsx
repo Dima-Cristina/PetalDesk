@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 // createRoot connects React to the page.
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./auth/AuthContext.jsx";
 // The main component of the app.
 import App from "./App.jsx";
 // The styles are imported here, so they apply to the whole app.
@@ -12,7 +13,9 @@ import "./index.css";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>
 );

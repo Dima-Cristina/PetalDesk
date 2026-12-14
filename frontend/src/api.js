@@ -1,19 +1,58 @@
 // All HTTP requests live here; components never call fetch directly.
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
+const TOKEN_KEY = "petaldesk_token";
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+let onUnauthorized = () => {};
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn;
+}
+
 async function request(path, options = {}) {
-  // Trimite cererea către API și configurează formatul JSON.
+  const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
   });
   if (!res.ok) {
-    // API-ul propriu răspunde cu { error: "..." }
     const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && token && !path.startsWith("/auth/")) {
+      onUnauthorized();
+    }
     throw new Error(body.error || `Eroare server: ${res.status}`);
   }
-  // Răspunsurile fără conținut nu au un corp JSON de citit.
   return res.status === 204 ? null : res.json();
+}
+
+export function login(email, parola) {
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, parola }),
+  });
+}
+
+export function register(nume, email, parola) {
+  return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ nume, email, parola }),
+  });
+}
+
+export function fetchMe() {
+  return request("/auth/me");
 }
 
 export function fetchComenzi() {
@@ -27,7 +66,7 @@ export function fetchComanda(id) {
 }
 
 export function createComanda(comanda) {
-  // Adaugă o comandă nouă în baza locală JSON Server.
+  // Adaugă o comandă nouă în baza MariaDB.
   return request("/comenzi", {
     method: "POST",
     body: JSON.stringify(comanda),
