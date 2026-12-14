@@ -20,10 +20,15 @@ Sample data used across all stages:
 
 ## How to run
 ```bash
-cd backend && npm install && npm run dev    # terminal 1, port 3001
-cd frontend && npm install && npm run dev   # terminal 2, port 5173
+docker compose up --build
 ```
-Then open the address printed in the terminal (http://localhost:5173).
+Prepare the root `.env` from `.env.example` before the first run, then open
+http://localhost:8080. The API is available at http://localhost:3001.
+To stop the services, run `docker compose down`. The database stays in its
+named volume; `docker compose down -v` deletes that data.
+
+For local development without Docker, start the backend with `npm run dev`
+from `backend/` and the frontend with `npm run dev` from `frontend/`.
 
 ## AI usage
 
@@ -140,7 +145,7 @@ docker compose up -d
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
 
 ## Stage 11: authentication
 
@@ -155,6 +160,44 @@ body or query parameters. Demo accounts:
 
 Protected pages use `ProtectedRoute` and the React auth context keeps the
 current session through refresh via `/auth/me`. Logout removes the saved JWT.
+
+## Stage 12: Docker Compose
+
+The complete application runs with Docker Compose: MariaDB, the Express API,
+and the React production build served by Nginx. The database has a persistent
+named volume and a healthcheck; the API waits for the database and has its own
+healthcheck before the frontend starts. The API container runs as a non-root
+user. Nginx falls back to `index.html` so React Router routes work after refresh.
+
+Ensure the root `.env` has the values from `.env.example`. If `.env` already
+exists, merge in the missing values rather than overwriting it. In particular,
+set `JWT_SECRET` to a private value of at least 32 characters (the Stage 10
+`.env` may not have this setting). Update the example database passwords, then
+run:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080. The API is exposed on port 3001, while MariaDB is
+only reachable by other Compose services, so it does not claim host port 3306.
+Use `API_PORT` and `WEB_PORT` to change the host ports. If the API host port is
+changed, also set `VITE_API_URL` to the corresponding browser-accessible URL.
+`CORS_ORIGIN` must match the frontend's browser URL. Stop with
+`docker compose down`; the named database volume is retained. `docker compose
+down -v` removes the database volume and its data.
+
+### Stage 12 verification
+
+| ID | Requirement | Where | How to check |
+| -- | ----------- | ----- | ------------ |
+| S12-R1 | Compose defines MariaDB, backend and frontend | [docker-compose.yml](docker-compose.yml) | `docker compose config` |
+| S12-R2 | MariaDB data persists and waits for health | [docker-compose.yml](docker-compose.yml) | Restart services and check data remains |
+| S12-R3 | Backend image installs production dependencies and runs non-root | [backend/Dockerfile](backend/Dockerfile) | `docker compose build backend` |
+| S12-R4 | Frontend is built with Vite and served by Nginx | [frontend/Dockerfile](frontend/Dockerfile), [frontend/nginx.conf](frontend/nginx.conf) | `docker compose build frontend` |
+| S12-R5 | React routes load when opened or refreshed directly | [frontend/nginx.conf](frontend/nginx.conf) | Refresh `/comenzi/1` |
+| S12-R6 | Environment template excludes local secrets; DB is not published to host | [.env.example](.env.example), [docker-compose.yml](docker-compose.yml) | Inspect config and published ports |
+| S12-R7 | Stage documentation and AI log exist | [README.md](README.md), [ai-log/etapa-12.md](ai-log/etapa-12.md) | Read |
 
 ## Verification table
 
